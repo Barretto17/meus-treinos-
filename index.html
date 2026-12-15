@@ -1,1 +1,1342 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Meus Treinos">
+    <meta name="theme-color" content="#0B1120">
+    <title>Meus Treinos</title>
+    <!-- Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        bgMain: '#0B1120',
+                        surface: '#161F32',
+                        surfaceAlt: '#1E293B',
+                        primary: '#FF6B00',
+                        primaryHover: '#E66000',
+                        emeraldAccent: '#10B981',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Suporte a safe-area no iPhone (notch e barra inferior) */
+        body {
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+        }
+        /* Oculta scrollbar nas abas mantendo rolagem suave */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes pulseBorder {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+            50% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+        }
+        .timer-alert-flash {
+            animation: pulseBorder 0.75s ease-in-out 3;
+            border-color: #10B981 !important;
+        }
+    </style>
+</head>
+<body class="bg-bgMain text-slate-50 font-sans min-h-screen antialiased selection:bg-primary selection:text-white">
 
+    <!-- Cabeçalho Fixo -->
+    <header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 shadow-lg">
+        <div class="max-w-lg mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M4 10v4"/><path d="M20 10v4"/><path d="M7 4v16"/><path d="M17 4v16"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold tracking-tight uppercase text-white leading-none">Meus Treinos</h1>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Upper/Hybrid • Recomposição</p>
+                </div>
+            </div>
+            <div id="date-badge" class="bg-primary/15 border border-primary/30 text-primary text-[11px] font-bold px-3 py-1.5 rounded-full uppercase tracking-wider">
+                --
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+        <!-- Card de Resumo Semanal -->
+        <section class="bg-surface border border-slate-800 rounded-2xl p-4 shadow-md">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                    <span>🔥</span> Resumo da Semana
+                </h2>
+                <span id="weekly-count" class="text-xs font-bold bg-emeraldAccent/15 text-emeraldAccent border border-emeraldAccent/30 px-2.5 py-0.5 rounded-full">
+                    0/4 Treinos
+                </span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-3.5">
+                <div id="weekly-progress-bar" class="h-full bg-gradient-to-r from-primary to-emeraldAccent rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5 text-center">
+                <div class="flex flex-col items-center gap-1"><span class="text-[10px] font-semibold text-slate-400">SEG</span><div id="dot-1" class="w-8 h-8 rounded-full bg-slate-800/80 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-500">-</div></div>
+                <div class="flex flex-col items-center gap-1"><span class="text-[10px] font-semibold text-slate-400">TER</span><div id="dot-2" class="w-8 h-8 rounded-full bg-slate-800/80 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-500">-</div></div>
+                <div class="flex flex-col items-center gap-1"><span class="text-[10px] font-semibold text-slate-400">QUA</span><div id="dot-3" class="w-8 h-8 rounded-full bg-slate-800/80 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-500">-</div></div>
+                <div class="flex flex-col items-center gap-1"><span class="text-[10px] font-semibold text-slate-400">QUI</span><div id="dot-4" class="w-8 h-8 rounded-full bg-slate-800/80 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-500">-</div></div>
+                <div class="flex flex-col items-center gap-1"><span class="text-[10px] font-semibold text-slate-400">SEX</span><div id="dot-5" class="w-8 h-8 rounded-full bg-slate-800/80 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-500">-</div></div>
+                <div class="flex flex-col items-center gap-1"><span class="text-[10px] font-semibold text-slate-400">SÁB</span><div id="dot-6" class="w-8 h-8 rounded-full bg-slate-800/80 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-500">-</div></div>
+                <div class="flex flex-col items-center gap-1"><span class="text-[10px] font-semibold text-slate-400">DOM</span><div id="dot-0" class="w-8 h-8 rounded-full bg-slate-800/80 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-500">-</div></div>
+            </div>
+        </section>
+
+        <!-- Barra de Cronômetro de Descanso -->
+        <section id="timer-bar" class="bg-surface border border-slate-800 rounded-2xl p-3.5 shadow-md transition-all">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-primary/15 flex items-center justify-center text-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M12 5V2"/><path d="M10 2h4"/>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Descanso</span>
+                </div>
+                <div id="timer-display" class="font-mono text-2xl font-extrabold text-primary tracking-wider">00:00</div>
+                <div class="flex items-center gap-1.5">
+                    <button id="timer-toggle-btn" onclick="toggleTimerPause()" class="text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-xl transition active:scale-95">
+                        Pausar
+                    </button>
+                    <button onclick="resetTimer()" class="text-xs font-bold text-red-400 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 px-2.5 py-1.5 rounded-xl transition active:scale-95">
+                        Zerar
+                    </button>
+                </div>
+            </div>
+            <div class="grid grid-cols-4 gap-2">
+                <button onclick="startTimer(45, this)" class="timer-preset bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold py-2 rounded-xl transition active:scale-95">45s</button>
+                <button onclick="startTimer(60, this)" class="timer-preset bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold py-2 rounded-xl transition active:scale-95">60s</button>
+                <button onclick="startTimer(90, this)" class="timer-preset bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold py-2 rounded-xl transition active:scale-95">90s</button>
+                <button onclick="startTimer(120, this)" class="timer-preset bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold py-2 rounded-xl transition active:scale-95">120s</button>
+            </div>
+        </section>
+
+        <!-- Abas de Navegação dos Treinos + Histórico -->
+        <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="tabs-nav">
+            <button onclick="switchTab('treino-a')" data-tab="treino-a" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition active:scale-95">Treino A</button>
+            <button onclick="switchTab('treino-b')" data-tab="treino-b" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition active:scale-95">Treino B</button>
+            <button onclick="switchTab('treino-c')" data-tab="treino-c" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition active:scale-95">Treino C</button>
+            <button onclick="switchTab('abdominais')" data-tab="abdominais" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition active:scale-95">Abdominais</button>
+            <button onclick="switchTab('historico')" data-tab="historico" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition active:scale-95">Histórico & Fotos</button>
+        </nav>
+
+        <!-- SEÇÃO DE TREINO ATIVO -->
+        <section id="workout-section" class="space-y-4">
+            <div class="bg-surface/70 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <span id="workout-subtitle" class="text-[11px] font-bold uppercase tracking-wider text-primary"></span>
+                        <h2 id="workout-title" class="text-xl font-extrabold text-white leading-tight"></h2>
+                    </div>
+                    <span id="workout-progress-badge" class="shrink-0 text-xs font-bold bg-bgMain border border-slate-700 text-slate-200 px-3 py-1.5 rounded-full">
+                        0/0 feitos
+                    </span>
+                </div>
+                <!-- Barra de progresso do treino atual -->
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="workout-progress-bar" class="h-full bg-emeraldAccent rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Lista de Exercícios -->
+            <div id="exercises-container" class="space-y-3.5"></div>
+
+            <!-- Botão Adicionar Exercício Personalizado -->
+            <button onclick="openAddExerciseModal()" class="w-full bg-surface hover:bg-slate-800 border border-dashed border-slate-600 text-slate-300 font-bold text-sm py-3.5 rounded-2xl transition active:scale-[0.98] flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                Adicionar exercício personalizado
+            </button>
+
+            <!-- Botão Finalizar e Salvar Treino -->
+            <button onclick="finishCurrentWorkout()" class="w-full bg-emeraldAccent hover:bg-emerald-500 text-slate-950 font-extrabold text-base py-4 rounded-2xl shadow-lg shadow-emeraldAccent/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span id="finish-btn-text">Finalizar e Salvar Treino</span>
+            </button>
+        </section>
+
+        <!-- SEÇÃO DE HISTÓRICO, REGISTRO MANUAL E FOTOS DE EVOLUÇÃO -->
+        <section id="history-section" class="hidden space-y-5">
+
+            <!-- Fotos de Evolução -->
+            <div class="bg-surface border border-slate-800 rounded-2xl p-4 shadow-md space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5"><span>📸</span> Fotos de Evolução</h3>
+                        <p class="text-[11px] text-slate-400">Comprimidas e salvas no seu aparelho</p>
+                    </div>
+                    <button onclick="openProgressPhotoModal()" class="bg-primary hover:bg-primaryHover text-white text-xs font-bold px-3.5 py-2 rounded-xl transition active:scale-95 flex items-center gap-1.5 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                        <span>Nova Foto</span>
+                    </button>
+                </div>
+                <div id="progress-photos-grid" class="grid grid-cols-3 gap-2.5"></div>
+            </div>
+
+            <!-- Registro Manual -->
+            <div class="bg-surface border border-slate-800 rounded-2xl p-4 shadow-md">
+                <h3 class="text-sm font-extrabold text-white mb-3">Registro Manual</h3>
+                <div class="space-y-2.5">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <select id="manual-workout" class="bg-bgMain border border-slate-700 text-slate-100 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-primary">
+                            <option value="Treino A">Treino A</option>
+                            <option value="Treino B">Treino B</option>
+                            <option value="Treino C">Treino C</option>
+                            <option value="Abdominais">Abdominais</option>
+                        </select>
+                        <input type="date" id="manual-date" class="bg-bgMain border border-slate-700 text-slate-100 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-primary">
+                    </div>
+                    <input type="text" id="manual-note" placeholder="Observação (ex: aumentei carga no supino)" class="w-full bg-bgMain border border-slate-700 text-slate-100 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-primary placeholder:text-slate-500">
+                    <button onclick="logManualWorkout()" class="w-full bg-primary hover:bg-primaryHover text-white font-bold text-sm py-2.5 rounded-xl transition active:scale-[0.98] shadow-sm">
+                        Salvar no Histórico
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lista de Histórico -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-300">Treinos Realizados</h3>
+                    <button id="clear-history-btn" onclick="requestClearHistory()" class="text-xs font-semibold text-red-400 hover:text-red-300 hidden">
+                        Limpar Tudo
+                    </button>
+                </div>
+                <div id="history-list" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Input oculto global para trocar foto de exercício -->
+    <input type="file" id="exercise-photo-input" accept="image/*" class="hidden" onchange="handleExercisePhotoSelected(event)">
+
+    <!-- Modal Ampliado de Foto / Ilustração + Dicas -->
+    <div id="image-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm hidden items-center justify-center p-4" onclick="closeImageModal()">
+        <div class="bg-surface border border-slate-700 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="relative bg-slate-900 flex items-center justify-center min-h-[230px] max-h-[340px] overflow-hidden" id="modal-image-container"></div>
+            <div class="p-5 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span id="modal-ex-muscle" class="text-[11px] font-bold uppercase tracking-wider text-primary"></span>
+                        <h3 id="modal-ex-title" class="text-lg font-extrabold text-white"></h3>
+                    </div>
+                    <button onclick="closeImageModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center hover:bg-slate-700">✕</button>
+                </div>
+                <div class="bg-bgMain/80 border border-slate-800 rounded-xl p-3">
+                    <p id="modal-tips-heading" class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Dicas de Execução</p>
+                    <p id="modal-ex-tips" class="text-sm text-slate-200 leading-relaxed"></p>
+                </div>
+                <div class="flex gap-2 pt-1" id="modal-photo-actions">
+                    <button id="modal-change-photo-btn" class="flex-1 bg-primary hover:bg-primaryHover text-white text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                        📷 Trocar Foto
+                    </button>
+                    <button id="modal-restore-photo-btn" class="hidden flex-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold py-2.5 rounded-xl transition">
+                        Restaurar Ilustração
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nova Foto de Evolução (com legenda opcional) -->
+    <div id="progress-photo-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-surface border border-slate-700 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-3.5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-white">Nova Foto de Evolução</h3>
+                <button onclick="closeProgressPhotoModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">✕</button>
+            </div>
+            <label class="flex flex-col items-center justify-center gap-2 w-full bg-bgMain border border-dashed border-slate-600 rounded-2xl py-6 text-xs font-semibold text-slate-300 cursor-pointer hover:border-primary transition overflow-hidden" id="progress-preview-box">
+                <span class="text-2xl">📷</span>
+                <span id="progress-photo-label">Toque para tirar foto ou abrir galeria</span>
+                <input type="file" id="progress-photo-file" accept="image/*" class="hidden" onchange="handleProgressPhotoSelect(event)">
+            </label>
+            <input type="text" id="progress-photo-caption" placeholder="Legenda opcional (ex: 78kg, semana 4)" class="w-full bg-bgMain border border-slate-700 text-slate-100 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-primary placeholder:text-slate-500">
+            <div class="flex gap-2.5 pt-1">
+                <button onclick="closeProgressPhotoModal()" class="flex-1 bg-slate-800 text-slate-300 font-bold text-sm py-2.5 rounded-xl">Cancelar</button>
+                <button onclick="saveProgressPhoto()" class="flex-1 bg-primary hover:bg-primaryHover text-white font-bold text-sm py-2.5 rounded-xl">Salvar Foto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Adicionar Exercício Personalizado -->
+    <div id="add-exercise-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-surface border border-slate-700 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-3.5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-white">Novo Exercício</h3>
+                <button onclick="closeAddExerciseModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">✕</button>
+            </div>
+            <div class="space-y-2.5">
+                <input type="text" id="new-ex-name" placeholder="Nome do exercício (ex: Crossover)" class="w-full bg-bgMain border border-slate-700 text-slate-100 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-primary">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="text" id="new-ex-sets" placeholder="Séries (ex: 3x 12)" class="bg-bgMain border border-slate-700 text-slate-100 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-primary">
+                    <input type="text" id="new-ex-muscle" placeholder="Músculo (ex: Peito)" class="bg-bgMain border border-slate-700 text-slate-100 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-primary">
+                </div>
+                <textarea id="new-ex-tips" rows="2" placeholder="Dica de execução (opcional)" class="w-full bg-bgMain border border-slate-700 text-slate-100 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-primary"></textarea>
+                <label class="flex items-center justify-center gap-2 w-full bg-bgMain border border-dashed border-slate-600 rounded-xl py-2.5 text-xs font-semibold text-slate-300 cursor-pointer hover:border-primary transition">
+                    <span>📷</span>
+                    <span id="new-ex-photo-label">Adicionar foto (opcional)</span>
+                    <input type="file" id="new-ex-photo-input" accept="image/*" class="hidden" onchange="handleNewExercisePhoto(event)">
+                </label>
+            </div>
+            <div class="flex gap-2.5 pt-1">
+                <button onclick="closeAddExerciseModal()" class="flex-1 bg-slate-800 text-slate-300 font-bold text-sm py-2.5 rounded-xl">Cancelar</button>
+                <button onclick="saveNewExercise()" class="flex-1 bg-primary hover:bg-primaryHover text-white font-bold text-sm py-2.5 rounded-xl">Adicionar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação Customizado -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-surface border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+            <h3 id="modal-title" class="text-base font-extrabold text-white mb-1.5">Confirmar</h3>
+            <p id="modal-message" class="text-sm text-slate-300 mb-5">Tem certeza?</p>
+            <div class="flex gap-3">
+                <button onclick="closeConfirmModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2.5 rounded-xl text-sm">Cancelar</button>
+                <button id="modal-confirm-btn" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-2.5 rounded-xl text-sm">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de Notificação -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-800 border border-slate-600 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 w-[90%] max-w-sm">
+        <span id="toast-icon" class="text-base">✅</span>
+        <span id="toast-message">Mensagem</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // ILUSTRAÇÕES SVG ESPECÍFICAS (100% OFFLINE)
+        // ==========================================
+        function getExerciseSVG(svgType, muscleLabel = '') {
+            const bg = `<defs>
+                <linearGradient id="bgG" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1E293B"/>
+                    <stop offset="100%" stop-color="#0F172A"/>
+                </linearGradient>
+                <linearGradient id="acc" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#FF6B00"/>
+                    <stop offset="100%" stop-color="#FF9A44"/>
+                </linearGradient>
+            </defs>
+            <rect width="320" height="170" fill="url(#bgG)"/>
+            <circle cx="275" cy="28" r="65" fill="#FF6B00" opacity="0.06"/>`;
+
+            const badge = muscleLabel ? `
+                <rect x="12" y="12" width="${Math.max(76, muscleLabel.length * 6.8 + 20)}" height="22" rx="11" fill="#0F172A" fill-opacity="0.82" stroke="#FF6B00" stroke-opacity="0.45"/>
+                <text x="22" y="26.5" fill="#FF9A44" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">${muscleLabel.toUpperCase()}</text>
+            ` : '';
+
+            const drawings = {
+                // TREINO A
+                supino_reto: `
+                    <rect x="70" y="122" width="180" height="10" rx="5" fill="#475569"/>
+                    <rect x="92" y="132" width="10" height="22" rx="3" fill="#334155"/>
+                    <rect x="218" y="132" width="10" height="22" rx="3" fill="#334155"/>
+                    <circle cx="106" cy="108" r="11" fill="#94A3B8"/>
+                    <rect x="120" y="105" width="70" height="16" rx="8" fill="#CBD5E1"/>
+                    <rect x="130" y="105" width="34" height="11" rx="5" fill="url(#acc)"/>
+                    <path d="M148 106 L148 56" stroke="#CBD5E1" stroke-width="9" stroke-linecap="round"/>
+                    <line x1="94" y1="52" x2="202" y2="52" stroke="#E2E8F0" stroke-width="5" stroke-linecap="round"/>
+                    <rect x="98" y="36" width="12" height="32" rx="3" fill="#FF6B00"/>
+                    <rect x="186" y="36" width="12" height="32" rx="3" fill="#FF6B00"/>
+                    <path d="M148 22 L148 40 M142 28 L148 22 L154 28" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                supino_inclinado: `
+                    <line x1="96" y1="140" x2="188" y2="90" stroke="#475569" stroke-width="11" stroke-linecap="round"/>
+                    <rect x="176" y="102" width="10" height="44" rx="3" fill="#334155"/>
+                    <circle cx="182" cy="72" r="11" fill="#94A3B8"/>
+                    <line x1="172" y1="84" x2="124" y2="114" stroke="#CBD5E1" stroke-width="16" stroke-linecap="round"/>
+                    <line x1="166" y1="88" x2="144" y2="101" stroke="#FF6B00" stroke-width="10" stroke-linecap="round"/>
+                    <line x1="160" y1="90" x2="160" y2="44" stroke="#CBD5E1" stroke-width="9" stroke-linecap="round"/>
+                    <rect x="142" y="35" width="36" height="12" rx="4" fill="#FF6B00"/>
+                    <path d="M214 72 L214 40 M208 46 L214 40 L220 46" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                peck_deck: `
+                    <rect x="152" y="54" width="16" height="94" rx="6" fill="#334155"/>
+                    <circle cx="160" cy="48" r="12" fill="#94A3B8"/>
+                    <rect x="144" y="64" width="32" height="44" rx="10" fill="#CBD5E1"/>
+                    <rect x="146" y="68" width="28" height="18" rx="6" fill="url(#acc)"/>
+                    <path d="M144 76 Q98 76 112 110" stroke="#CBD5E1" stroke-width="9" fill="none" stroke-linecap="round"/>
+                    <path d="M176 76 Q222 76 208 110" stroke="#CBD5E1" stroke-width="9" fill="none" stroke-linecap="round"/>
+                    <path d="M100 120 Q130 130 148 116" stroke="#10B981" stroke-width="2.5" fill="none" stroke-dasharray="4 3"/>
+                    <path d="M220 120 Q190 130 172 116" stroke="#10B981" stroke-width="2.5" fill="none" stroke-dasharray="4 3"/>`,
+                desenvolvimento: `
+                    <circle cx="160" cy="70" r="12" fill="#94A3B8"/>
+                    <rect x="144" y="86" width="32" height="54" rx="10" fill="#CBD5E1"/>
+                    <circle cx="142" cy="92" r="9" fill="#FF6B00"/>
+                    <circle cx="178" cy="92" r="9" fill="#FF6B00"/>
+                    <path d="M140 90 L118 72 L118 40" stroke="#CBD5E1" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M180 90 L202 72 L202 40" stroke="#CBD5E1" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="104" y="32" width="28" height="10" rx="3" fill="#FF6B00"/>
+                    <rect x="188" y="32" width="28" height="10" rx="3" fill="#FF6B00"/>
+                    <path d="M160 44 L160 22 M154 28 L160 22 L166 28" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                elevacao_lateral: `
+                    <circle cx="160" cy="48" r="12" fill="#94A3B8"/>
+                    <rect x="145" y="64" width="30" height="68" rx="10" fill="#CBD5E1"/>
+                    <circle cx="143" cy="72" r="9" fill="#FF6B00"/>
+                    <circle cx="177" cy="72" r="9" fill="#FF6B00"/>
+                    <line x1="142" y1="72" x2="88" y2="72" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+                    <line x1="178" y1="72" x2="232" y2="72" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+                    <rect x="78" y="63" width="12" height="18" rx="3" fill="#FF6B00"/>
+                    <rect x="230" y="63" width="12" height="18" rx="3" fill="#FF6B00"/>
+                    <path d="M84 106 Q84 90 92 84" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M236 106 Q236 90 228 84" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                triceps_polia: `
+                    <rect x="220" y="20" width="10" height="132" rx="3" fill="#334155"/>
+                    <line x1="220" y1="28" x2="180" y2="28" stroke="#64748B" stroke-width="4"/>
+                    <line x1="180" y1="28" x2="180" y2="96" stroke="#94A3B8" stroke-width="2" stroke-dasharray="3 2"/>
+                    <circle cx="130" cy="48" r="12" fill="#94A3B8"/>
+                    <rect x="118" y="64" width="24" height="68" rx="9" fill="#CBD5E1"/>
+                    <path d="M136 74 L152 96 L180 96" stroke="#CBD5E1" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="138" y1="76" x2="148" y2="90" stroke="#FF6B00" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="170" y1="96" x2="190" y2="96" stroke="#FF6B00" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M196 86 L196 118 M190 112 L196 118 L202 112" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                leg_press: `
+                    <line x1="80" y1="138" x2="140" y2="138" stroke="#475569" stroke-width="10" stroke-linecap="round"/>
+                    <circle cx="95" cy="112" r="11" fill="#94A3B8"/>
+                    <line x1="106" y1="122" x2="142" y2="128" stroke="#CBD5E1" stroke-width="14" stroke-linecap="round"/>
+                    <path d="M142 128 L170 95 L208 68" stroke="#FF6B00" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="196" y1="44" x2="232" y2="88" stroke="#94A3B8" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M214 42 L236 26 M228 24 L236 26 L234 34" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                cardio: `
+                    <line x1="65" y1="142" x2="255" y2="142" stroke="#475569" stroke-width="8" stroke-linecap="round"/>
+                    <circle cx="168" cy="42" r="11" fill="#94A3B8"/>
+                    <line x1="164" y1="56" x2="148" y2="94" stroke="#CBD5E1" stroke-width="13" stroke-linecap="round"/>
+                    <path d="M148 94 L178 106 L194 134" stroke="#FF6B00" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M148 94 L126 116 L108 130" stroke="#CBD5E1" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M160 66 L186 78" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round"/>
+                    <path d="M90 68 L112 68 L118 54 L126 82 L134 68 L146 68" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+
+                // TREINO B
+                puxada_aberta: `
+                    <line x1="82" y1="24" x2="238" y2="24" stroke="#E2E8F0" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="160" y1="10" x2="160" y2="24" stroke="#64748B" stroke-width="3"/>
+                    <circle cx="160" cy="64" r="12" fill="#94A3B8"/>
+                    <path d="M140 80 L180 80 L170 132 L150 132 Z" fill="#CBD5E1"/>
+                    <path d="M142 82 L178 82 L172 108 L148 108 Z" fill="url(#acc)"/>
+                    <path d="M142 82 L100 54 L96 26" stroke="#CBD5E1" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M178 82 L220 54 L224 26" stroke="#CBD5E1" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M160 32 L160 48 M154 42 L160 48 L166 42" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                puxada_fechada: `
+                    <path d="M144 24 L160 36 L176 24" stroke="#E2E8F0" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="160" y1="10" x2="160" y2="34" stroke="#64748B" stroke-width="3"/>
+                    <circle cx="160" cy="68" r="12" fill="#94A3B8"/>
+                    <path d="M142 84 L178 84 L170 134 L150 134 Z" fill="#CBD5E1"/>
+                    <path d="M144 86 L176 86 L171 112 L149 112 Z" fill="url(#acc)"/>
+                    <path d="M144 86 L136 58 L146 28" stroke="#CBD5E1" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M176 86 L184 58 L174 28" stroke="#CBD5E1" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M210 42 L210 72 M204 66 L210 72 L216 66" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                remada_unilateral: `
+                    <rect x="85" y="114" width="130" height="10" rx="5" fill="#475569"/>
+                    <circle cx="188" cy="68" r="11" fill="#94A3B8"/>
+                    <line x1="176" y1="78" x2="122" y2="88" stroke="#CBD5E1" stroke-width="16" stroke-linecap="round"/>
+                    <line x1="168" y1="80" x2="140" y2="85" stroke="#FF6B00" stroke-width="10" stroke-linecap="round"/>
+                    <line x1="174" y1="82" x2="174" y2="114" stroke="#94A3B8" stroke-width="7" stroke-linecap="round"/>
+                    <line x1="154" y1="84" x2="154" y2="132" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+                    <rect x="138" y="128" width="32" height="12" rx="4" fill="#FF6B00"/>
+                    <path d="M216 126 L216 94 M210 100 L216 94 L222 100" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                crucifixo_inverso: `
+                    <circle cx="160" cy="48" r="12" fill="#94A3B8"/>
+                    <rect x="144" y="64" width="32" height="62" rx="10" fill="#CBD5E1"/>
+                    <circle cx="142" cy="72" r="9" fill="#FF6B00"/>
+                    <circle cx="178" cy="72" r="9" fill="#FF6B00"/>
+                    <path d="M142 74 Q112 74 94 58" stroke="#CBD5E1" stroke-width="8" fill="none" stroke-linecap="round"/>
+                    <path d="M178 74 Q208 74 226 58" stroke="#CBD5E1" stroke-width="8" fill="none" stroke-linecap="round"/>
+                    <path d="M112 96 Q94 86 88 68" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M208 96 Q226 86 232 68" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                rosca_direta: `
+                    <circle cx="150" cy="44" r="12" fill="#94A3B8"/>
+                    <rect x="136" y="60" width="28" height="72" rx="10" fill="#CBD5E1"/>
+                    <path d="M158 72 L158 104 L190 86" stroke="#CBD5E1" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="164" cy="92" r="8" fill="#FF6B00"/>
+                    <rect x="184" y="74" width="12" height="22" rx="4" fill="#FF6B00"/>
+                    <path d="M206 114 Q214 96 204 82" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                rosca_martelo: `
+                    <circle cx="150" cy="44" r="12" fill="#94A3B8"/>
+                    <rect x="136" y="60" width="28" height="72" rx="10" fill="#CBD5E1"/>
+                    <path d="M158 72 L158 104 L188 84" stroke="#CBD5E1" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="162" y1="98" x2="182" y2="88" stroke="#FF6B00" stroke-width="6" stroke-linecap="round"/>
+                    <rect x="184" y="68" width="10" height="30" rx="3" fill="#FF6B00"/>
+                    <path d="M206 112 Q214 94 204 80" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                stiff: `
+                    <circle cx="192" cy="58" r="11" fill="#94A3B8"/>
+                    <line x1="180" y1="68" x2="132" y2="90" stroke="#CBD5E1" stroke-width="15" stroke-linecap="round"/>
+                    <line x1="132" y1="90" x2="122" y2="146" stroke="#FF6B00" stroke-width="11" stroke-linecap="round"/>
+                    <line x1="168" y1="74" x2="168" y2="126" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+                    <rect x="150" y="122" width="36" height="12" rx="4" fill="#FF6B00"/>
+                    <path d="M214 118 L214 84 M208 90 L214 84 L220 90" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+
+                // TREINO C
+                supino_halteres: `
+                    <rect x="70" y="122" width="180" height="10" rx="5" fill="#475569"/>
+                    <circle cx="106" cy="108" r="11" fill="#94A3B8"/>
+                    <rect x="120" y="105" width="70" height="16" rx="8" fill="#CBD5E1"/>
+                    <rect x="130" y="105" width="34" height="11" rx="5" fill="url(#acc)"/>
+                    <path d="M142 105 L134 56" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M156 105 L164 56" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+                    <rect x="122" y="46" width="24" height="10" rx="3" fill="#FF6B00"/>
+                    <rect x="154" y="46" width="24" height="10" rx="3" fill="#FF6B00"/>
+                    <path d="M148 22 L148 40 M142 28 L148 22 L154 28" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                remada_apoiada: `
+                    <line x1="115" y1="142" x2="178" y2="82" stroke="#475569" stroke-width="11" stroke-linecap="round"/>
+                    <circle cx="186" cy="66" r="11" fill="#94A3B8"/>
+                    <line x1="176" y1="78" x2="132" y2="116" stroke="#CBD5E1" stroke-width="15" stroke-linecap="round"/>
+                    <line x1="168" y1="84" x2="148" y2="102" stroke="#FF6B00" stroke-width="10" stroke-linecap="round"/>
+                    <line x1="164" y1="88" x2="164" y2="134" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+                    <rect x="148" y="130" width="32" height="10" rx="3" fill="#FF6B00"/>
+                    <path d="M210 124 L210 92 M204 98 L210 92 L216 98" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                puxada_media: `
+                    <line x1="108" y1="24" x2="212" y2="24" stroke="#E2E8F0" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="160" y1="10" x2="160" y2="24" stroke="#64748B" stroke-width="3"/>
+                    <circle cx="160" cy="64" r="12" fill="#94A3B8"/>
+                    <path d="M140 80 L180 80 L170 132 L150 132 Z" fill="#CBD5E1"/>
+                    <path d="M142 82 L178 82 L172 108 L148 108 Z" fill="url(#acc)"/>
+                    <path d="M142 82 L118 54 L118 26" stroke="#CBD5E1" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M178 82 L202 54 L202 26" stroke="#CBD5E1" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M160 32 L160 48 M154 42 L160 48 L166 42" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                lateral_polia: `
+                    <rect x="86" y="20" width="10" height="132" rx="3" fill="#334155"/>
+                    <line x1="96" y1="138" x2="216" y2="74" stroke="#94A3B8" stroke-width="2" stroke-dasharray="3 2"/>
+                    <circle cx="156" cy="48" r="12" fill="#94A3B8"/>
+                    <rect x="142" y="64" width="28" height="68" rx="10" fill="#CBD5E1"/>
+                    <circle cx="172" cy="72" r="9" fill="#FF6B00"/>
+                    <line x1="170" y1="74" x2="218" y2="74" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M222 104 Q228 88 220 78" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                triceps_testa: `
+                    <rect x="70" y="122" width="180" height="10" rx="5" fill="#475569"/>
+                    <circle cx="106" cy="108" r="11" fill="#94A3B8"/>
+                    <rect x="120" y="105" width="70" height="16" rx="8" fill="#CBD5E1"/>
+                    <path d="M144 105 L144 64 L112 72" stroke="#CBD5E1" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="144" y1="100" x2="144" y2="70" stroke="#FF6B00" stroke-width="6" stroke-linecap="round"/>
+                    <rect x="102" y="64" width="18" height="14" rx="4" fill="#FF6B00"/>
+                    <path d="M114 48 Q134 38 148 52" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                rosca_alternada: `
+                    <circle cx="160" cy="44" r="12" fill="#94A3B8"/>
+                    <rect x="146" y="60" width="28" height="72" rx="10" fill="#CBD5E1"/>
+                    <path d="M146 72 L134 104 L114 86" stroke="#CBD5E1" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M174 72 L184 114" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+                    <circle cx="136" cy="92" r="7" fill="#FF6B00"/>
+                    <rect x="106" y="76" width="12" height="18" rx="3" fill="#FF6B00"/>
+                    <rect x="178" y="110" width="12" height="18" rx="3" fill="#FF6B00"/>`,
+                panturrilha_leg: `
+                    <line x1="184" y1="38" x2="226" y2="118" stroke="#64748B" stroke-width="10" stroke-linecap="round"/>
+                    <line x1="88" y1="110" x2="188" y2="86" stroke="#CBD5E1" stroke-width="13" stroke-linecap="round"/>
+                    <line x1="144" y1="97" x2="184" y2="87" stroke="#FF6B00" stroke-width="10" stroke-linecap="round"/>
+                    <line x1="188" y1="86" x2="196" y2="66" stroke="#E2E8F0" stroke-width="9" stroke-linecap="round"/>
+                    <path d="M226 62 L242 54 M236 52 L242 54 L239 60" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+
+                // ABDOMINAIS EM JEJUM
+                abs_curto: `
+                    <line x1="65" y1="138" x2="255" y2="138" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                    <circle cx="106" cy="96" r="11" fill="#94A3B8"/>
+                    <path d="M116 106 Q150 120 184 116" stroke="#FF6B00" stroke-width="15" fill="none" stroke-linecap="round"/>
+                    <path d="M184 116 L210 90 L232 132" stroke="#CBD5E1" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M110 74 Q128 62 142 76" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                elevacao_perna: `
+                    <line x1="65" y1="138" x2="255" y2="138" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                    <circle cx="96" cy="122" r="11" fill="#94A3B8"/>
+                    <line x1="110" y1="126" x2="174" y2="126" stroke="#FF6B00" stroke-width="14" stroke-linecap="round"/>
+                    <line x1="174" y1="126" x2="218" y2="66" stroke="#CBD5E1" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M228 112 Q238 88 226 70" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+                escaladores: `
+                    <line x1="65" y1="138" x2="255" y2="138" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                    <circle cx="212" cy="74" r="10" fill="#94A3B8"/>
+                    <line x1="202" y1="84" x2="138" y2="104" stroke="#FF6B00" stroke-width="13" stroke-linecap="round"/>
+                    <line x1="196" y1="86" x2="206" y2="134" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M138 104 L168 116 L154 134" stroke="#CBD5E1" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="138" y1="104" x2="96" y2="134" stroke="#94A3B8" stroke-width="8" stroke-linecap="round"/>`,
+                prancha_lateral: `
+                    <line x1="65" y1="138" x2="255" y2="138" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                    <circle cx="196" cy="68" r="10" fill="#94A3B8"/>
+                    <line x1="186" y1="78" x2="102" y2="132" stroke="#FF6B00" stroke-width="14" stroke-linecap="round"/>
+                    <path d="M180 84 L184 134 L162 134" stroke="#CBD5E1" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="178" y1="80" x2="178" y2="40" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round"/>`,
+                canoa: `
+                    <line x1="65" y1="142" x2="255" y2="142" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                    <circle cx="104" cy="96" r="10" fill="#94A3B8"/>
+                    <path d="M84 74 Q146 144 232 96" stroke="#FF6B00" stroke-width="13" fill="none" stroke-linecap="round"/>
+                    <path d="M140 72 L180 72" stroke="#10B981" stroke-width="2.5" stroke-dasharray="4 3"/>`,
+                prancha_aranha: `
+                    <line x1="65" y1="138" x2="255" y2="138" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                    <circle cx="216" cy="84" r="10" fill="#94A3B8"/>
+                    <line x1="204" y1="92" x2="128" y2="106" stroke="#FF6B00" stroke-width="13" stroke-linecap="round"/>
+                    <path d="M200 94 L204 134 L186 134" stroke="#CBD5E1" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M128 106 L168 92 L152 126" stroke="#10B981" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="128" y1="106" x2="88" y2="134" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>`,
+                limpador: `
+                    <line x1="65" y1="138" x2="255" y2="138" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                    <circle cx="160" cy="120" r="10" fill="#94A3B8"/>
+                    <line x1="112" y1="124" x2="208" y2="124" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+                    <line x1="160" y1="114" x2="126" y2="54" stroke="#FF6B00" stroke-width="10" stroke-linecap="round"/>
+                    <line x1="160" y1="114" x2="194" y2="54" stroke="#FF6B00" stroke-width="10" stroke-linecap="round" opacity="0.4"/>
+                    <path d="M122 44 Q160 26 198 44" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+            };
+
+            const content = drawings[svgType] || drawings.supino_reto;
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 170" class="w-full h-full object-cover">${bg}${content}${badge}</svg>`;
+        }
+
+        // ==========================================
+        // FICHA EXATA DO USUÁRIO (A, B, C + ABDOMINAIS)
+        // ==========================================
+        const DEFAULT_WORKOUTS = {
+            'treino-a': {
+                name: 'Treino A',
+                subtitle: 'Peito, Ombros, Tríceps e Quadríceps',
+                exercises: [
+                    { id: 'a1', name: 'Supino Reto', sets: '4x 8-10', muscle: 'Peito', svg: 'supino_reto', tips: 'Escápulas retraídas e pés firmes no chão. Desça a barra controlada até a linha do peito e empurre explosivo.' },
+                    { id: 'a2', name: 'Supino Inclinado com Halteres', sets: '3x 10-12', muscle: 'Peito Superior', svg: 'supino_inclinado', tips: 'Banco em 30°–45°. Mantenha os cotovelos levemente fechados (45° do tronco) e controle a descida.' },
+                    { id: 'a3', name: 'Peck Deck', sets: '3x 12-15', muscle: 'Peito', svg: 'peck_deck', tips: 'Peito estufado e ombros para trás. Feche os braços contraindo forte o peitoral por 1 segundo.' },
+                    { id: 'a4', name: 'Desenvolvimento com Halteres', sets: '3x 10-12', muscle: 'Ombros', svg: 'desenvolvimento', tips: 'Coluna apoiada no banco. Empurre acima da cabeça sem bater os halteres no topo e desça até a linha das orelhas.' },
+                    { id: 'a5', name: 'Elevação Lateral', sets: '3x 12-15', muscle: 'Ombro Lateral', svg: 'elevacao_lateral', tips: 'Eleve os braços até a altura dos ombros sem balançar o tronco. Controle a descida devagar.' },
+                    { id: 'a6', name: 'Tríceps na Polia', sets: '3x 10-12', muscle: 'Tríceps', svg: 'triceps_polia', tips: 'Cotovelos travados ao lado do corpo. Estenda totalmente para baixo e segure 1 segundo.' },
+                    { id: 'a7', name: 'Leg Press', sets: '4x 10-12', muscle: 'Quadríceps', svg: 'leg_press', tips: 'Desça até 90° sem tirar a lombar do encosto. Empurre sem travar os joelhos no final.' },
+                    { id: 'a8', name: 'Cardio pós-treino', sets: '15-20 min', muscle: 'Cardio', svg: 'cardio', isCardio: true, tips: 'Esteira inclinada, bike ou escada em ritmo moderado constante para acelerar a recomposição corporal.' }
+                ]
+            },
+            'treino-b': {
+                name: 'Treino B',
+                subtitle: 'Costas, Posterior de Ombro, Bíceps e Posterior de Coxa',
+                exercises: [
+                    { id: 'b1', name: 'Puxada Alta Aberta', sets: '4x 8-10', muscle: 'Costas', svg: 'puxada_aberta', tips: 'Peito alto, puxe a barra em direção à parte superior do peito levando os cotovelos para baixo.' },
+                    { id: 'b2', name: 'Puxada Alta Fechada', sets: '3x 10-12', muscle: 'Costas', svg: 'puxada_fechada', tips: 'Use o triângulo ou pegada supinada fechada. Alongue bem no topo e puxe até o peito esmagando as dorsais.' },
+                    { id: 'b3', name: 'Remada Unilateral', sets: '3x 10-12', muscle: 'Costas', svg: 'remada_unilateral', tips: 'Coluna alinhada. Puxe o halter em direção ao quadril mantendo o cotovelo próximo ao corpo.' },
+                    { id: 'b4', name: 'Crucifixo Inverso', sets: '3x 12-15', muscle: 'Posterior de Ombro', svg: 'crucifixo_inverso', tips: 'Abra os braços focando na parte de trás dos ombros, evitando encolher o trapézio.' },
+                    { id: 'b5', name: 'Rosca Direta', sets: '3x 10-12', muscle: 'Bíceps', svg: 'rosca_direta', tips: 'Cotovelos fixos ao lado do tronco. Suba sem jogar a lombar e desça controlando o movimento.' },
+                    { id: 'b6', name: 'Rosca Martelo', sets: '3x 10-12', muscle: 'Bíceps / Antebraço', svg: 'rosca_martelo', tips: 'Pegada neutra (polegares apontando para cima). Movimento limpo e controlado.' },
+                    { id: 'b7', name: 'Stiff', sets: '4x 10-12', muscle: 'Posterior de Coxa', svg: 'stiff', tips: 'Joelhos semiflexionados e coluna reta. Empurre o quadril para trás descendo o peso rente às pernas.' },
+                    { id: 'b8', name: 'Cardio pós-treino', sets: '15-20 min', muscle: 'Cardio', svg: 'cardio', isCardio: true, tips: 'Ritmo moderado (zona 2) mantendo a respiração controlada por 15 a 20 minutos.' }
+                ]
+            },
+            'treino-c': {
+                name: 'Treino C',
+                subtitle: 'Superiores e Panturrilha',
+                exercises: [
+                    { id: 'c1', name: 'Supino Reto com Halteres', sets: '3x 10-12', muscle: 'Peito', svg: 'supino_halteres', tips: 'Desça os halteres alongando bem o peitoral e suba trazendo-os em arco suave sem bater no topo.' },
+                    { id: 'c2', name: 'Remada Apoiada', sets: '3x 10-12', muscle: 'Costas', svg: 'remada_apoiada', tips: 'Peito firme no apoio do banco/máquina. Puxe levando os cotovelos para trás e contraia as escápulas.' },
+                    { id: 'c3', name: 'Puxada Alta Média', sets: '3x 10-12', muscle: 'Costas', svg: 'puxada_media', tips: 'Pegada na largura dos ombros. Controle a subida para alongar bem e puxe firme até o peito.' },
+                    { id: 'c4', name: 'Elevação Lateral na Polia', sets: '3x 12-15', muscle: 'Ombro Lateral', svg: 'lateral_polia', tips: 'Tensão constante desde o início. Eleve até a linha do ombro e desça devagar resistindo ao cabo.' },
+                    { id: 'c5', name: 'Tríceps Testa', sets: '3x 10-12', muscle: 'Tríceps', svg: 'triceps_testa', tips: 'Mantenha os cotovelos apontados para o teto e fechados. Desça controlado próximo à testa e estenda.' },
+                    { id: 'c6', name: 'Rosca Alternada', sets: '3x 10-12', muscle: 'Bíceps', svg: 'rosca_alternada', tips: 'Gire o punho (supinação) durante a subida para ativar o máximo do bíceps, alternando os braços.' },
+                    { id: 'c7', name: 'Panturrilha no Leg Press', sets: '4x 15-20', muscle: 'Panturrilha', svg: 'panturrilha_leg', tips: 'Apoie a ponta dos pés na borda inferior. Amplitude máxima: alongue bem e segure 1s no topo.' },
+                    { id: 'c8', name: 'Cardio pós-treino', sets: '15-20 min', muscle: 'Cardio', svg: 'cardio', isCardio: true, tips: 'Finalize o treino com 15 a 20 minutos de cardio constante.' }
+                ]
+            },
+            'abdominais': {
+                name: 'Abdominais',
+                subtitle: 'Circuito em Jejum',
+                exercises: [
+                    { id: 'd1', name: 'Abdominais Curtos', sets: '3x 20', muscle: 'Abdômen Superior', svg: 'abs_curto', tips: 'Tire apenas as escápulas do chão soltando o ar na subida, sem puxar o pescoço.' },
+                    { id: 'd2', name: 'Elevação de Perna', sets: '3x 15', muscle: 'Abdômen Inferior', svg: 'elevacao_perna', tips: 'Mantenha a lombar colada no chão e desça as pernas devagar sem encostar os pés no solo.' },
+                    { id: 'd3', name: 'Escaladores', sets: '3x 30s', muscle: 'Core / Metabólico', svg: 'escaladores', tips: 'Posição de prancha alta, traga os joelhos alternadamente em direção ao peito mantendo o quadril estável.' },
+                    { id: 'd4', name: 'Prancha Lateral', sets: '3x 30s cada lado', muscle: 'Oblíquos', svg: 'prancha_lateral', tips: 'Cotovelo alinhado abaixo do ombro, corpo em linha reta. Não deixe o quadril cair.' },
+                    { id: 'd5', name: 'Canoa', sets: '3x 30s', muscle: 'Core Completo', svg: 'canoa', tips: 'Lombar pressionada no chão, braços e pernas estendidos fora do solo formando um arco firme.' },
+                    { id: 'd6', name: 'Prancha Homem-Aranha', sets: '3x 20', muscle: 'Core / Oblíquos', svg: 'prancha_aranha', tips: 'Em prancha, leve o joelho por fora em direção ao cotovelo do mesmo lado, alternando.' },
+                    { id: 'd7', name: 'Limpador de Para-brisa', sets: '3x 16', muscle: 'Oblíquos / Core', svg: 'limpador', tips: 'Deitado com braços abertos para estabilizar, gire as pernas unidas de um lado ao outro com controle.' }
+                ]
+            }
+        };
+
+        // Chaves do localStorage
+        const KEYS = {
+            HISTORY: 'mt_upper_history_v1',
+            WEIGHTS: 'mt_upper_weights_v1',
+            PHOTOS: 'mt_upper_ex_photos_v1',
+            CUSTOM_EX: 'mt_upper_custom_ex_v1',
+            PROGRESS_PHOTOS: 'mt_upper_progress_photos_v1'
+        };
+
+        // Estado da aplicação
+        let activeTab = 'treino-a';
+        let checkedMap = {};
+        let targetPhotoExId = null;
+        let pendingNewExPhoto = null;
+        let pendingProgressPhotoData = null;
+        let timerInterval = null;
+        let secondsLeft = 0;
+        let isTimerPaused = false;
+        let toastTimeout = null;
+        let pendingConfirmAction = null;
+
+        // ==========================================
+        // INICIALIZAÇÃO
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDateBadge();
+            setDefaultManualDate();
+            updateWeeklyProgress();
+            switchTab('treino-a');
+        });
+
+        function updateDateBadge() {
+            const now = new Date();
+            const txt = now.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' }).replace(/\./g, '').toUpperCase();
+            document.getElementById('date-badge').textContent = txt;
+        }
+
+        function setDefaultManualDate() {
+            const now = new Date();
+            const localISO = new Date(now - now.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+            document.getElementById('manual-date').value = localISO;
+        }
+
+        function loadJSON(key, fallback) {
+            try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+        }
+        function saveJSON(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+                return true;
+            } catch {
+                showToast('Espaço cheio! Remova algumas fotos antigas.', '⚠️');
+                return false;
+            }
+        }
+
+        // ==========================================
+        // COMPRESSÃO DE IMAGEM VIA CANVAS
+        // ==========================================
+        function compressImage(file, maxWidth = 640, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ==========================================
+        // ABAS E RENDERIZAÇÃO DOS TREINOS
+        // ==========================================
+        function switchTab(tabId) {
+            activeTab = tabId;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-tab') === tabId;
+                btn.className = isSelected
+                    ? 'tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition bg-primary text-white shadow-md shadow-primary/25'
+                    : 'tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition bg-surface border border-slate-800 text-slate-400 hover:text-slate-200';
+            });
+
+            if (tabId === 'historico') {
+                document.getElementById('workout-section').classList.add('hidden');
+                document.getElementById('history-section').classList.remove('hidden');
+                renderHistory();
+                renderProgressPhotos();
+            } else {
+                document.getElementById('history-section').classList.add('hidden');
+                document.getElementById('workout-section').classList.remove('hidden');
+                renderWorkout(tabId);
+            }
+        }
+
+        function getExercisesForWorkout(workoutId) {
+            const base = DEFAULT_WORKOUTS[workoutId].exercises;
+            const customAll = loadJSON(KEYS.CUSTOM_EX, {});
+            return [...base, ...(customAll[workoutId] || [])];
+        }
+
+        function renderWorkout(workoutId) {
+            const workout = DEFAULT_WORKOUTS[workoutId];
+            const exercises = getExercisesForWorkout(workoutId);
+            const weights = loadJSON(KEYS.WEIGHTS, {});
+            const customPhotos = loadJSON(KEYS.PHOTOS, {});
+
+            document.getElementById('workout-subtitle').textContent = workout.subtitle;
+            document.getElementById('workout-title').textContent = workout.name;
+            document.getElementById('finish-btn-text').textContent = `Finalizar e Salvar ${workout.name}`;
+
+            const container = document.getElementById('exercises-container');
+            container.innerHTML = '';
+
+            exercises.forEach(ex => {
+                const isChecked = !!checkedMap[ex.id];
+                const savedWeight = weights[ex.id] || '';
+                const userPhoto = customPhotos[ex.id];
+
+                const mediaHtml = userPhoto
+                    ? `<img src="${userPhoto}" alt="${ex.name}" class="w-full h-full object-cover">`
+                    : getExerciseSVG(ex.svg, ex.muscle);
+
+                const card = document.createElement('div');
+                card.className = `bg-surface border ${isChecked ? 'border-emeraldAccent/70' : 'border-slate-800'} rounded-2xl overflow-hidden shadow-md transition-all`;
+                card.innerHTML = `
+                    <div class="relative h-40 bg-slate-900 overflow-hidden">
+                        <div onclick="openImageModal('${workoutId}', '${ex.id}')" class="w-full h-full cursor-pointer">
+                            ${mediaHtml}
+                        </div>
+                        <button onclick="triggerPhotoUpload('${ex.id}')" title="Trocar foto" class="absolute top-2.5 right-2.5 bg-slate-950/75 hover:bg-primary text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl backdrop-blur-md border border-white/10 flex items-center gap-1.5 transition active:scale-95">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                            <span>Foto</span>
+                        </button>
+                        <span onclick="openImageModal('${workoutId}', '${ex.id}')" class="cursor-pointer absolute bottom-2 right-2.5 bg-slate-950/70 text-slate-300 text-[10px] font-semibold px-2 py-0.5 rounded-lg backdrop-blur-sm">
+                            Toque p/ ampliar e ver dicas
+                        </span>
+                    </div>
+
+                    <div class="p-3.5 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-base font-extrabold text-white leading-snug">${ex.name}</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">${ex.muscle}</p>
+                            </div>
+                            <span class="shrink-0 bg-primary/15 text-primary border border-primary/30 text-xs font-extrabold px-2.5 py-1 rounded-lg">
+                                ${ex.sets}
+                            </span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3 pt-1.5 border-t border-slate-800/80">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-semibold text-slate-400">Carga:</span>
+                                <div class="relative flex items-center">
+                                    <input type="number" inputmode="decimal" value="${savedWeight}" placeholder="0" onchange="saveWeight('${ex.id}', this.value)" class="w-20 bg-bgMain border border-slate-700 text-white text-sm font-bold rounded-xl pl-2.5 pr-7 py-1.5 focus:outline-none focus:border-primary">
+                                    <span class="absolute right-2.5 text-[11px] font-bold text-slate-500">kg</span>
+                                </div>
+                            </div>
+
+                            <label class="flex items-center gap-2 cursor-pointer select-none bg-bgMain/80 hover:bg-slate-800 border ${isChecked ? 'border-emeraldAccent/50 text-emeraldAccent' : 'border-slate-700 text-slate-300'} px-3 py-1.5 rounded-xl transition">
+                                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleExerciseCheck('${workoutId}', '${ex.id}', this.checked)" class="w-4 h-4 rounded accent-emerald-500 cursor-pointer">
+                                <span class="text-xs font-bold">${isChecked ? 'Feito!' : 'Concluir'}</span>
+                            </label>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            updateWorkoutProgress(workoutId);
+        }
+
+        function saveWeight(exId, value) {
+            const weights = loadJSON(KEYS.WEIGHTS, {});
+            weights[exId] = value;
+            saveJSON(KEYS.WEIGHTS, weights);
+        }
+
+        function toggleExerciseCheck(workoutId, exId, isChecked) {
+            checkedMap[exId] = isChecked;
+            renderWorkout(workoutId);
+        }
+
+        function updateWorkoutProgress(workoutId) {
+            const exercises = getExercisesForWorkout(workoutId);
+            const done = exercises.filter(ex => checkedMap[ex.id]).length;
+            const pct = exercises.length ? Math.round((done / exercises.length) * 100) : 0;
+            document.getElementById('workout-progress-badge').textContent = `${done}/${exercises.length} feitos`;
+            document.getElementById('workout-progress-bar').style.width = `${pct}%`;
+        }
+
+        // ==========================================
+        // UPLOAD DE FOTO DO EXERCÍCIO + MODAL AMPLIADO
+        // ==========================================
+        function triggerPhotoUpload(exId) {
+            targetPhotoExId = exId;
+            const input = document.getElementById('exercise-photo-input');
+            input.value = '';
+            input.click();
+        }
+
+        async function handleExercisePhotoSelected(event) {
+            const file = event.target.files[0];
+            if (!file || !targetPhotoExId) return;
+            try {
+                const compressed = await compressImage(file, 640, 0.72);
+                const photos = loadJSON(KEYS.PHOTOS, {});
+                photos[targetPhotoExId] = compressed;
+                if (saveJSON(KEYS.PHOTOS, photos)) {
+                    showToast('Foto do exercício salva!', '📷');
+                    if (activeTab !== 'historico') renderWorkout(activeTab);
+                    if (!document.getElementById('image-modal').classList.contains('hidden')) {
+                        openImageModal(activeTab, targetPhotoExId);
+                    }
+                }
+            } catch {
+                showToast('Não foi possível processar a imagem.', '⚠️');
+            }
+        }
+
+        function openImageModal(workoutId, exId) {
+            const exercises = getExercisesForWorkout(workoutId);
+            const ex = exercises.find(item => item.id === exId);
+            if (!ex) return;
+
+            const customPhotos = loadJSON(KEYS.PHOTOS, {});
+            const userPhoto = customPhotos[ex.id];
+
+            document.getElementById('modal-image-container').innerHTML = userPhoto
+                ? `<img src="${userPhoto}" alt="${ex.name}" class="w-full max-h-[340px] object-contain bg-slate-950">`
+                : `<div class="w-full h-56">${getExerciseSVG(ex.svg, ex.muscle)}</div>`;
+
+            document.getElementById('modal-ex-muscle').textContent = `${ex.muscle} • ${ex.sets}`;
+            document.getElementById('modal-ex-title').textContent = ex.name;
+            document.getElementById('modal-tips-heading').textContent = 'Dicas de Execução';
+            document.getElementById('modal-ex-tips').textContent = ex.tips || 'Execute o movimento de forma controlada mantendo boa postura.';
+
+            document.getElementById('modal-photo-actions').classList.remove('hidden');
+            document.getElementById('modal-change-photo-btn').onclick = () => triggerPhotoUpload(ex.id);
+
+            const restoreBtn = document.getElementById('modal-restore-photo-btn');
+            if (userPhoto) {
+                restoreBtn.classList.remove('hidden');
+                restoreBtn.onclick = () => {
+                    const photos = loadJSON(KEYS.PHOTOS, {});
+                    delete photos[ex.id];
+                    saveJSON(KEYS.PHOTOS, photos);
+                    showToast('Ilustração padrão restaurada!', '✨');
+                    renderWorkout(workoutId);
+                    openImageModal(workoutId, ex.id);
+                };
+            } else {
+                restoreBtn.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('image-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeImageModal() {
+            const modal = document.getElementById('image-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==========================================
+        // ADICIONAR EXERCÍCIO PERSONALIZADO
+        // ==========================================
+        function openAddExerciseModal() {
+            pendingNewExPhoto = null;
+            document.getElementById('new-ex-name').value = '';
+            document.getElementById('new-ex-sets').value = '3x 12';
+            document.getElementById('new-ex-muscle').value = '';
+            document.getElementById('new-ex-tips').value = '';
+            document.getElementById('new-ex-photo-label').textContent = 'Adicionar foto (opcional)';
+            const modal = document.getElementById('add-exercise-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddExerciseModal() {
+            const modal = document.getElementById('add-exercise-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function handleNewExercisePhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+                pendingNewExPhoto = await compressImage(file, 640, 0.72);
+                document.getElementById('new-ex-photo-label').textContent = 'Foto selecionada ✓';
+            } catch {
+                showToast('Erro ao carregar foto.', '⚠️');
+            }
+        }
+
+        function saveNewExercise() {
+            const name = document.getElementById('new-ex-name').value.trim();
+            const sets = document.getElementById('new-ex-sets').value.trim() || '3x 12';
+            const muscle = document.getElementById('new-ex-muscle').value.trim() || 'Personalizado';
+            const tips = document.getElementById('new-ex-tips').value.trim() || 'Mantenha a postura firme e controle a cadência.';
+
+            if (!name) return showToast('Digite o nome do exercício.', '⚠️');
+
+            const newId = 'custom_' + Date.now();
+            const customAll = loadJSON(KEYS.CUSTOM_EX, {});
+            if (!customAll[activeTab]) customAll[activeTab] = [];
+            customAll[activeTab].push({ id: newId, name, sets, muscle, svg: 'supino_reto', tips });
+
+            if (saveJSON(KEYS.CUSTOM_EX, customAll)) {
+                if (pendingNewExPhoto) {
+                    const photos = loadJSON(KEYS.PHOTOS, {});
+                    photos[newId] = pendingNewExPhoto;
+                    saveJSON(KEYS.PHOTOS, photos);
+                }
+                closeAddExerciseModal();
+                renderWorkout(activeTab);
+                showToast('Exercício adicionado!', '💪');
+            }
+        }
+
+        // ==========================================
+        // FOTOS DE EVOLUÇÃO (COM LEGENDA OPCIONAL)
+        // ==========================================
+        function openProgressPhotoModal() {
+            pendingProgressPhotoData = null;
+            document.getElementById('progress-photo-file').value = '';
+            document.getElementById('progress-photo-caption').value = '';
+            document.getElementById('progress-photo-label').textContent = 'Toque para tirar foto ou abrir galeria';
+            const modal = document.getElementById('progress-photo-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProgressPhotoModal() {
+            const modal = document.getElementById('progress-photo-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function handleProgressPhotoSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+                pendingProgressPhotoData = await compressImage(file, 640, 0.70);
+                document.getElementById('progress-photo-label').textContent = 'Foto pronta para salvar ✓';
+            } catch {
+                showToast('Erro ao carregar foto.', '⚠️');
+            }
+        }
+
+        function saveProgressPhoto() {
+            if (!pendingProgressPhotoData) return showToast('Selecione uma foto primeiro.', '⚠️');
+            const caption = document.getElementById('progress-photo-caption').value.trim();
+            const list = loadJSON(KEYS.PROGRESS_PHOTOS, []);
+            list.unshift({
+                id: Date.now(),
+                date: new Date().toLocaleDateString('pt-BR'),
+                caption,
+                dataUrl: pendingProgressPhotoData
+            });
+            if (saveJSON(KEYS.PROGRESS_PHOTOS, list)) {
+                closeProgressPhotoModal();
+                renderProgressPhotos();
+                showToast('Foto de evolução salva!', '📸');
+            }
+        }
+
+        function renderProgressPhotos() {
+            const grid = document.getElementById('progress-photos-grid');
+            const list = loadJSON(KEYS.PROGRESS_PHOTOS, []);
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-3 text-center py-5 border border-dashed border-slate-700 rounded-xl text-xs text-slate-400">Nenhuma foto de evolução ainda.</div>`;
+                return;
+            }
+
+            grid.innerHTML = '';
+            list.forEach(photo => {
+                const item = document.createElement('div');
+                item.className = 'relative aspect-square rounded-xl overflow-hidden bg-slate-900 border border-slate-700';
+                item.innerHTML = `
+                    <img src="${photo.dataUrl}" alt="Evolução ${photo.date}" onclick="viewProgressPhoto('${photo.id}')" class="w-full h-full object-cover cursor-pointer">
+                    <span class="absolute bottom-1 left-1 bg-slate-950/80 text-[10px] font-bold text-white px-1.5 py-0.5 rounded">${photo.date}</span>
+                    <button onclick="requestDeleteProgressPhoto(${photo.id})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-500/85 text-white text-xs font-bold flex items-center justify-center">✕</button>
+                `;
+                grid.appendChild(item);
+            });
+        }
+
+        function viewProgressPhoto(id) {
+            const list = loadJSON(KEYS.PROGRESS_PHOTOS, []);
+            const photo = list.find(p => String(p.id) === String(id));
+            if (!photo) return;
+            document.getElementById('modal-image-container').innerHTML = `<img src="${photo.dataUrl}" class="w-full max-h-[360px] object-contain bg-slate-950">`;
+            document.getElementById('modal-ex-muscle').textContent = 'Evolução Física';
+            document.getElementById('modal-ex-title').textContent = `Registro de ${photo.date}`;
+            document.getElementById('modal-tips-heading').textContent = 'Observação';
+            document.getElementById('modal-ex-tips').textContent = photo.caption || 'Sem legenda registrada. Siga firme na recomposição corporal!';
+            document.getElementById('modal-photo-actions').classList.add('hidden');
+            const modal = document.getElementById('image-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function requestDeleteProgressPhoto(id) {
+            openConfirmModal('Excluir foto', 'Deseja apagar esta foto de evolução?', () => {
+                const updated = loadJSON(KEYS.PROGRESS_PHOTOS, []).filter(p => p.id !== id);
+                saveJSON(KEYS.PROGRESS_PHOTOS, updated);
+                renderProgressPhotos();
+                showToast('Foto removida.', '🗑️');
+            });
+        }
+
+        // ==========================================
+        // CRONÔMETRO DE DESCANSO (WEB AUDIO API)
+        // ==========================================
+        function playBeep() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                [0, 0.22].forEach(delay => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, ctx.currentTime + delay);
+                    gain.gain.setValueAtTime(0.2, ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.18);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + delay);
+                    osc.stop(ctx.currentTime + delay + 0.18);
+                });
+            } catch {}
+        }
+
+        function startTimer(seconds, btnEl) {
+            clearInterval(timerInterval);
+            secondsLeft = seconds;
+            isTimerPaused = false;
+            document.getElementById('timer-toggle-btn').textContent = 'Pausar';
+            updateTimerDisplay();
+
+            document.querySelectorAll('.timer-preset').forEach(b => {
+                b.className = 'timer-preset bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold py-2 rounded-xl transition active:scale-95';
+            });
+            if (btnEl) {
+                btnEl.className = 'timer-preset bg-primary border border-primary text-white text-xs font-bold py-2 rounded-xl transition active:scale-95 shadow-sm';
+            }
+
+            timerInterval = setInterval(() => {
+                if (isTimerPaused) return;
+                secondsLeft--;
+                updateTimerDisplay();
+                if (secondsLeft <= 0) {
+                    clearInterval(timerInterval);
+                    playBeep();
+                    const bar = document.getElementById('timer-bar');
+                    bar.classList.add('timer-alert-flash');
+                    showToast('Descanso finalizado! Bora pra próxima série!', '⏱️');
+                    setTimeout(() => bar.classList.remove('timer-alert-flash'), 2500);
+                }
+            }, 1000);
+        }
+
+        function toggleTimerPause() {
+            if (secondsLeft <= 0) return;
+            isTimerPaused = !isTimerPaused;
+            document.getElementById('timer-toggle-btn').textContent = isTimerPaused ? 'Retomar' : 'Pausar';
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            secondsLeft = 0;
+            isTimerPaused = false;
+            document.getElementById('timer-toggle-btn').textContent = 'Pausar';
+            updateTimerDisplay();
+            document.querySelectorAll('.timer-preset').forEach(b => {
+                b.className = 'timer-preset bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold py-2 rounded-xl transition active:scale-95';
+            });
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(secondsLeft / 60);
+            const s = secondsLeft % 60;
+            document.getElementById('timer-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        // ==========================================
+        // HISTÓRICO, FINALIZAR TREINO E RESUMO SEMANAL
+        // ==========================================
+        function finishCurrentWorkout() {
+            const workout = DEFAULT_WORKOUTS[activeTab];
+            const exercises = getExercisesForWorkout(activeTab);
+            const weights = loadJSON(KEYS.WEIGHTS, {});
+            const doneList = exercises
+                .filter(ex => checkedMap[ex.id])
+                .map(ex => weights[ex.id] ? `${ex.name} (${weights[ex.id]} kg)` : ex.name);
+
+            const now = new Date();
+            const history = loadJSON(KEYS.HISTORY, []);
+            history.unshift({
+                id: Date.now(),
+                date: now.toLocaleDateString('pt-BR'),
+                time: now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+                workoutName: workout.name,
+                exercises: doneList.length ? doneList : ['Treino concluído!'],
+                timestamp: now.getTime()
+            });
+
+            saveJSON(KEYS.HISTORY, history);
+            exercises.forEach(ex => delete checkedMap[ex.id]);
+            updateWeeklyProgress();
+            showToast(`Parabéns! ${workout.name} salvo no histórico!`, '🏆');
+            switchTab('historico');
+        }
+
+        function logManualWorkout() {
+            const workoutName = document.getElementById('manual-workout').value;
+            const dateVal = document.getElementById('manual-date').value;
+            const note = document.getElementById('manual-note').value.trim();
+
+            if (!dateVal) return showToast('Escolha uma data válida.', '⚠️');
+
+            const [y, m, d] = dateVal.split('-');
+            const dateObj = new Date(Number(y), Number(m) - 1, Number(d), 12, 0, 0);
+            const history = loadJSON(KEYS.HISTORY, []);
+            history.unshift({
+                id: Date.now(),
+                date: `${d}/${m}/${y}`,
+                time: 'Manual',
+                workoutName,
+                exercises: [note || 'Registro manual realizado.'],
+                timestamp: dateObj.getTime()
+            });
+            history.sort((a, b) => b.timestamp - a.timestamp);
+            saveJSON(KEYS.HISTORY, history);
+
+            document.getElementById('manual-note').value = '';
+            renderHistory();
+            updateWeeklyProgress();
+            showToast(`${workoutName} registrado!`, '✅');
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            const clearBtn = document.getElementById('clear-history-btn');
+            const history = loadJSON(KEYS.HISTORY, []);
+
+            if (history.length === 0) {
+                clearBtn.classList.add('hidden');
+                list.innerHTML = `<div class="bg-surface/60 border border-dashed border-slate-700 rounded-2xl p-6 text-center text-sm text-slate-400">Nenhum treino registrado ainda.</div>`;
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+            list.innerHTML = '';
+            history.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-surface border border-slate-800 rounded-2xl p-3.5 shadow-sm';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between cursor-pointer select-none" onclick="this.nextElementSibling.classList.toggle('hidden')">
+                        <div>
+                            <h4 class="text-sm font-extrabold text-primary">${item.workoutName}</h4>
+                            <p class="text-xs text-slate-400 mt-0.5">${item.date} • ${item.time}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] text-slate-400">Ver ▾</span>
+                            <button onclick="event.stopPropagation(); requestDeleteHistory(${item.id})" class="text-xs font-bold text-red-400 bg-red-500/10 px-2.5 py-1 rounded-lg">Excluir</button>
+                        </div>
+                    </div>
+                    <div class="hidden mt-3 pt-2.5 border-t border-slate-800 text-xs text-slate-300 space-y-1">
+                        ${item.exercises.map(ex => `<div class="flex items-center gap-1.5"><span class="text-emeraldAccent">✓</span><span>${ex}</span></div>`).join('')}
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function updateWeeklyProgress() {
+            const history = loadJSON(KEYS.HISTORY, []);
+            const now = new Date();
+            const day = now.getDay();
+            const diffToMonday = day === 0 ? -6 : 1 - day;
+            const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday, 0, 0, 0, 0);
+
+            for (let i = 0; i <= 6; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                dot.textContent = '-';
+                dot.className = 'w-8 h-8 rounded-full bg-slate-800/80 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-500';
+            }
+
+            const trainedDays = new Set();
+            history.forEach(item => {
+                if (item.timestamp >= startOfWeek.getTime()) {
+                    const [d, m, y] = item.date.split('/');
+                    const dow = new Date(Number(y), Number(m) - 1, Number(d)).getDay();
+                    trainedDays.add(dow);
+                    const dot = document.getElementById(`dot-${dow}`);
+                    if (dot) {
+                        dot.textContent = '✓';
+                        dot.className = 'w-8 h-8 rounded-full bg-emeraldAccent text-slate-950 flex items-center justify-center text-xs font-extrabold shadow-md shadow-emeraldAccent/30';
+                    }
+                }
+            });
+
+            const count = trainedDays.size;
+            const pct = Math.min(100, Math.round((count / 4) * 100));
+            document.getElementById('weekly-count').textContent = `${count}/4 Treinos`;
+            document.getElementById('weekly-progress-bar').style.width = `${pct}%`;
+        }
+
+        // ==========================================
+        // MODAIS DE CONFIRMAÇÃO E TOAST
+        // ==========================================
+        function requestDeleteHistory(id) {
+            openConfirmModal('Excluir treino', 'Deseja remover este registro do histórico?', () => {
+                const updated = loadJSON(KEYS.HISTORY, []).filter(i => i.id !== id);
+                saveJSON(KEYS.HISTORY, updated);
+                renderHistory();
+                updateWeeklyProgress();
+                showToast('Registro excluído.', '🗑️');
+            });
+        }
+
+        function requestClearHistory() {
+            openConfirmModal('Limpar histórico', 'Tem certeza que deseja apagar todos os treinos registrados?', () => {
+                localStorage.removeItem(KEYS.HISTORY);
+                renderHistory();
+                updateWeeklyProgress();
+                showToast('Histórico limpo.', '🗑️');
+            });
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            pendingConfirmAction = onConfirm;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('modal-confirm-btn').onclick = () => {
+                if (pendingConfirmAction) pendingConfirmAction();
+                closeConfirmModal();
+            };
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingConfirmAction = null;
+        }
+
+        function showToast(message, icon = '✅') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', '-translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
